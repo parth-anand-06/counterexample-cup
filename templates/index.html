@@ -1,0 +1,152 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-{{name}}"/></svg>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>Counterexample Cup · Reverse coding arena</title>
+  <link rel="icon" href="/static/bug.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/socket.io.min.js"></script>
+  <script defer src="/static/play.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-help"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83c-1 .4-1 1-1 2M12 17h.01"/></symbol>
+  <symbol id="i-cup"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v1q0 5 4 5M18 5h4v1q0 5-4 5M12 15v5M7 21h10"/></symbol>
+  <symbol id="i-arrow"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-cross"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-back"><path d="M20 12H4m6 6-6-6 6-6"/></symbol>
+  <symbol id="i-copy"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></symbol>
+  <symbol id="i-sound"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
+  <symbol id="i-muted"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="i-user"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6z"/></symbol>
+  <symbol id="i-duel"><path d="M3 3h4l12 12-4 4L3 7zM14 20l6-6m-3 3 5 5M14 6l3-3h4v4l-3.5 3.5M3 15l6 6m-3-3-4 4m3-5 3-3m-1 5 3-3"/></symbol>
+  <symbol id="i-clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+<header>
+  <nav class="wrap">
+    <button id="brand" class="plain"><img src="/static/bug.svg" width="36" height="32" alt="">Counterexample Cup</button>
+    <div class="links">
+      <button id="how" class="plain" aria-label="How to play">{{ icon('help') }}<span>How to play</span></button>
+      <button id="board" class="plain" aria-label="Leaderboard">{{ icon('cup') }}<span>Leaderboard</span></button>
+      <button id="sound" class="square" aria-label="Enable sound" title="Enable sound">{{ icon('muted') }}</button>
+    </div>
+  </nav>
+</header>
+<main class="wrap">
+  <section id="home">
+    <div class="hero">
+      <img src="/static/cup.svg" alt="" class="landscape">
+      <div class="copy">
+        <div class="eyebrow"><b>&gt;_</b> Reverse coding arena</div>
+        <h1>Break the code.<br><span>Win the cup.</span></h1>
+        <p>Find the smallest input that makes a buggy algorithm give the wrong answer.</p>
+      </div>
+    </div>
+    <div class="section-head"><h2>Choose your mode</h2><span class="status">Connecting</span></div>
+    <div class="modes">
+      <article class="panel mode solo">
+        <div class="row"><span class="art">{{ icon('user') }}</span><h3>Solo practice</h3><span class="tag">Untimed</span></div>
+        <p>Pick a puzzle, test your ideas and learn why the code fails.</p>
+        <button id="practice" class="btn primary">Start practicing {{ icon('arrow') }}</button>
+      </article>
+      <article class="panel mode versus">
+        <div class="row"><span class="art">{{ icon('duel') }}</span><h3>1v1 duel</h3><span class="tag">{{ icon('clock') }} 60 sec</span></div>
+        <p>Challenge a friend. Shortest input wins, with speed breaking ties.</p>
+        <div class="actions"><button id="create" class="btn dark">Create room {{ icon('arrow') }}</button>
+        <button id="join" class="btn">Join room</button></div>
+      </article>
+    </div>
+  </section>
+  <section id="game" hidden>
+    <div class="gamebar">
+      <button id="leave" class="plain">{{ icon('back') }} Lobby</button>
+      <span id="modeName" class="eyebrow"></span><span id="timer" class="tag"></span>
+    </div>
+    <div id="waiting" class="panel center" hidden>
+      <img src="/static/bug.svg" alt="" width="54">
+      <h2>Invite your opponent</h2>
+      <p>Share this room code. Both players must be ready to begin.</p>
+      <button id="copy" class="roomcode" title="Copy room code"><span id="roomCode"></span>{{ icon('copy') }}</button>
+      <div id="seats"></div>
+      <button id="ready" class="btn primary">I'm ready</button>
+    </div>
+    <div id="count" class="panel center" hidden><h2>Get ready!</h2><strong id="digit"></strong></div>
+    <section id="arena" hidden>
+      <div id="scores" hidden></div>
+      <div class="columns">
+        <article class="panel problem">
+          <div class="row"><span id="difficulty" class="tag"></span><span id="topic"></span></div>
+          <h2 id="title"></h2><p id="prompt"></p>
+          <div class="editor">
+            <div class="file"><span><i></i><i></i><i></i></span>solve.py</div>
+            <pre><code id="code"></code></pre>
+          </div>
+        </article>
+        <section class="panel controls">
+          <div id="compose">
+            <h2>Your input</h2>
+            <p>Enter 1–6 integers. Type an array or tap the values.</p>
+            <form id="guess">
+              <label class="array"><input id="values" placeholder="[ ]" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Input array">
+              <button id="clear" type="button">Clear</button></label>
+              <div id="pad">{% for n in [-1,0,1,2] %}<button class="btn" type="button" data-n="{{n}}">{{n}}</button>{% endfor %}</div>
+              <button class="btn primary" type="submit">Test input {{ icon('arrow') }}</button>
+            </form>
+            <div id="feedback" role="status"></div>
+            <div class="row progress"><span id="attempts"></span><span id="best"></span></div>
+            <button id="reveal" class="btn">Reveal solution</button>
+          </div>
+          <div id="result" hidden>
+            <div class="eyebrow">Round complete</div><h2 id="outcome"></h2>
+            <p id="summary"></p>
+            <h4>A shortest counterexample</h4>
+            <div id="solution"></div>
+            <p id="reason"></p>
+            <button id="again" class="btn primary">Next puzzle</button>
+            <button id="exit" class="plain">Back to lobby</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </section>
+</main>
+<dialog id="dialog">
+  <button id="close" class="square" aria-label="Close">{{ icon('cross') }}</button>
+  <section id="guide" hidden>
+    <h2>How to play</h2>
+    <ol>
+      <li><strong>Read the goal and the code.</strong> The Python function has a bug. Your job is to find an input that exposes it.</li>
+      <li><strong>Try an array.</strong> Use 1–6 numbers chosen from −1, 0, 1 and 2. Repeated values are allowed.</li>
+      <li><strong>Compare outputs.</strong> Suppose a function should return the largest element but always returns the first. For [0, 2] it returns 0 instead of 2. That's a counterexample!</li>
+      <li><strong>Make it shorter.</strong> In a duel, you have 60 seconds. Fewest elements wins. Equal lengths go to the first accepted submission. If nobody finds one, nobody wins.</li>
+    </ol>
+    <p>Solo practice is untimed. Reveal the solution when you're ready for the explanation.</p>
+  </section>
+  <section id="picker" hidden>
+    <h2>Pick a puzzle</h2><p id="solved"></p>
+    <div id="choices">{% for puzzle in puzzles %}
+      <button data-slug="{{puzzle.slug}}"><small>{{'%02d'|format(loop.index)}}</small>{{puzzle.title}}<span class="tag {{puzzle.difficulty}}">{{puzzle.difficulty}}</span></button>
+    {% endfor %}</div>
+  </section>
+  <form id="entry" hidden>
+    <h2 id="entryTitle"></h2><p>Use a nickname. Winning names appear on the leaderboard.</p>
+    <label>Player name<input id="name" required pattern="[A-Za-z0-9_\-]{1,16}" maxlength="16" placeholder="Your nickname" title="Use letters, numbers, dashes or underscores"></label>
+    <label id="codeLabel">Room code<input id="room" maxlength="6" minlength="6" placeholder="6-character code" autocomplete="off"></label>
+    <button class="btn primary" type="submit" id="enter"></button>
+  </form>
+  <section id="ranks" hidden><h2>Leaderboard</h2><p>Most duel wins by nickname. Fastest win breaks a tie.</p>
+    <div id="standings"></div>
+  </section>
+  <section id="confirm" hidden><h2>Leave this round?</h2><p id="warning"></p>
+    <div class="actions"><button id="stay" class="btn">Stay</button><button id="quit" class="btn dark">Leave round</button></div>
+  </section>
+  <p id="error" role="alert" hidden></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
