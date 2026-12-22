@@ -56,7 +56,7 @@
       </article>
       <article class="panel mode versus">
         <div class="row"><span class="art">{{ icon('duel') }}</span><h3>1v1 duel</h3><span class="tag">{{ icon('clock') }} 60 sec</span></div>
-        <p>Challenge a friend. Shortest input wins, with speed breaking ties.</p>
+        <p>Race a friend. Shortest input wins. Speed breaks ties.</p>
         <div class="actions"><button id="create" class="btn dark">Create room {{ icon('arrow') }}</button>
         <button id="join" class="btn">Join room</button></div>
       </article>
@@ -107,6 +107,7 @@
             <h4>A shortest counterexample</h4>
             <div id="solution"></div>
             <p id="reason"></p>
+            <button id="replay" class="btn">Replay &amp; step through</button>
             <button id="again" class="btn primary">Next puzzle</button>
             <button id="exit" class="plain">Back to lobby</button>
           </div>
@@ -117,6 +118,21 @@
 </main>
 <dialog id="dialog">
   <button id="close" class="square" aria-label="Close">{{ icon('cross') }}</button>
+  <section id="playback" hidden>
+    <h2>Round replay</h2>
+    <label>Shortest example or recent attempt
+      <select id="attempt"></select>
+    </label>
+    <div id="compare"></div>
+    <div class="editor"><pre><code id="traceCode"></code></pre></div>
+    <div id="locals" aria-live="polite"></div>
+    <div class="row">
+      <button id="prevStep" class="square" aria-label="Previous step">{{ icon('back') }}</button>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Execution step">
+      <button id="nextStep" class="square" aria-label="Next step">{{ icon('arrow') }}</button>
+    </div>
+    <small id="stepCount"></small>
+  </section>
   <section id="guide" hidden>
     <h2>How to play</h2>
     <ol>
