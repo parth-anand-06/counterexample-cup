@@ -172,9 +172,9 @@ $("guess").onsubmit = e => {
   catch (err) { notify(err.message); }
 };
 
-function highlight(code) {
+function highlight(code, target = "code") {
   const keywords = /(\b(?:def|if|in|for|return|while|else|and|or|not|True|False)\b)|(\b(?:max|min|range|len|enumerate|set|solve)\b)|(\b\d+\b)/g;
-  $("code").replaceChildren(...code.split("\n").map(line => {
+  $(target).replaceChildren(...code.split("\n").map(line => {
     const row = element("span", "");
     let offset = 0;
     for (const m of line.matchAll(keywords)) {
@@ -344,3 +344,47 @@ socket.on("notice", message => {
 });
 socket.on("left", lobby);
 socket.on("state", render);
+
+// Replays are read-only. The server owns the selected attempt and function.
+let frames = [];
+function step(index) {
+  const frame = frames[index];
+  if (!frame) return;
+  $("scrub").value = index;
+  $("prevStep").disabled = index === 0;
+  $("nextStep").disabled = index === frames.length - 1;
+  text("stepCount", `Step ${index + 1} of ${frames.length} · Line ${frame.line}`);
+  const lines = $("traceCode").children;
+  for (let i = 0; i < lines.length; i++) lines[i].classList.toggle("active", i === frame.line - 1);
+  const locals = Object.entries(frame.variables).map(([name, value]) => name + " = " + value);
+  text("locals", locals.join("   ·   ") || "Function entry");
+}
+function loadAttempt() {
+  const index = Number($("attempt").value);
+  const attempt = index < 0 ? state.answer : state.history[index];
+  outputs($("compare"), attempt, true);
+  highlight(state.puzzle.code, "traceCode");
+  frames = [];
+  text("locals", "Loading steps…");
+  text("stepCount", "");
+  send("replay", {index});
+}
+click("replay", () => {
+  $("attempt").replaceChildren(new Option("Shortest example · " + display(state.answer.values), "-1"));
+  state.history.forEach((item, i) => {
+    const time = (item.elapsed / 1000).toFixed(2);
+    $("attempt").add(new Option(`${time}s · ${item.name} · ${display(item.values)}`, String(i)));
+  });
+  openDialog("playback");
+  loadAttempt();
+});
+$("attempt").onchange = loadAttempt;
+$("scrub").oninput = e => step(Number(e.target.value));
+click("prevStep", () => step(Number($("scrub").value) - 1));
+click("nextStep", () => step(Number($("scrub").value) + 1));
+socket.on("trace", data => {
+  if (data.match !== state?.match || data.index !== Number($("attempt").value)) return;
+  frames = data.steps;
+  $("scrub").max = frames.length - 1;
+  step(0);
+});
