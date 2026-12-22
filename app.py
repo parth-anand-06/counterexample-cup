@@ -143,6 +143,9 @@ def create_app(results=None, clock=monotonic, timers=True):
                     io.start_background_task(signal, room.code, room.match, when, end)
         elif action == "submit":
             room.submit(player, data.get("values"), now)
+        elif action == "replay":
+            io.emit("trace", room.replay(data.get("index")), to=request.sid)
+            return
         elif action == "reveal" and room.mode == "solo" and room.phase == "playing":
             return finish(room, now)
         elif action == "next" and room.mode == "solo" and room.phase == "finished":
