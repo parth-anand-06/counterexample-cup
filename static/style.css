@@ -37,6 +37,7 @@ main.wrap{padding:39px 0 60px}
 .hero,.panel,dialog{border:var(--line);border-radius:20px;box-shadow:0 5px var(--ink);background:white}
 .hero{background:#e8dfff;position:relative;overflow:hidden;isolation:isolate}
 .landscape{position:absolute;width:56%;right:0;bottom:0;z-index:-1}
+@media(min-width:1000px){.landscape{width:53%}}
 .copy{padding:clamp(32px,3.2vw,48px) 4.5%}
 .eyebrow{font:700 13px/1.2 var(--mono);text-transform:uppercase;letter-spacing:1.4px;gap:10px}
 .eyebrow b{font-size:15px;background:var(--ink);color:#fff;padding:3px 5px;border-radius:5px;letter-spacing:-1px}
@@ -132,6 +133,20 @@ code i{font-style:normal;color:#7ce3c2}
 #solution{margin-top:8px}
 #exit{margin:17px auto 0}
 #reason{overflow-wrap:anywhere}
+#replay{margin-bottom:14px}
+dialog:has(#playback:not([hidden])){width:min(600px,95%)}
+#playback label{font-size:14px;font-weight:700}
+#attempt{display:block;width:100%;font:500 15px Cup,sans-serif;color:var(--ink);border:var(--line);background:#fff;border-radius:8px;padding:8px;margin:5px 0 12px}
+#playback .editor{margin-top:13px}
+#playback pre{padding:11px;font-size:13px;line-height:1.55}
+#traceCode span{min-width:max-content;padding-right:7px}
+#traceCode span.active{background:#5c4599;border-radius:4px}
+#traceCode span.active:before{color:#ffdf6c}
+#locals{font:14px/1.45 var(--mono);background:#f0edfc;padding:10px;border-radius:8px;margin:12px 0;overflow-wrap:anywhere;min-height:60px}
+#scrub{accent-color:var(--purple);padding:0;flex:1}
+#stepCount{display:block;text-align:center;margin-top:4px}
+#playback .row{position:sticky;bottom:0;background:white;padding:4px 0}
+@media(max-width:700px){.gamebar{position:sticky;top:0;background:var(--paper);z-index:2;padding:6px 0}}
 
 @media(max-width:900px){
  .links{gap:18px}
